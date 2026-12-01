@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico Financeiro para Transportadoras · Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Asset brand: preto como base, verde só em fills e sobre preto, neutros musgo/névoa. Layout: barra preta, conteúdo em coluna, painel em grade. */
+  --ink: #020301;
+  --paper: #FFFFFF;
+  --green: #41D801;
+  --grafite: #1B1E17;
+  --musgo: #5C6155;
+  --nevoa: #C9CCC4;
+  --soft: #F3F4F1;
+  --line: #E2E4DE;
+  --crit: #B3261E; --crit-bg: #FBE9E7;
+  --warn: #8A5300; --warn-bg: #FFF1D6;
+  --mid: #3D4A2F; --mid-bg: #EEF2E6;
+  --good: #1F6B12; --good-bg: #E3F7D6;
+  --font: "Poppins", Arial, Helvetica, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--soft); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-weight: 800; font-size: 1.75rem; }
+h2 { font-weight: 700; font-size: 1.2rem; }
+h3 { font-weight: 600; font-size: 1rem; }
+p { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--musgo); }
+.small { font-size: .82rem; }
+.hidden { display: none !important; }
+
+/* barra */
+.bar { background: var(--ink); color: var(--paper); }
+.bar-in { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.logo { height: 72px; width: auto; display: block; }
+.foot { background: var(--ink); color: var(--nevoa); }
+.foot-in { max-width: 1180px; margin: 0 auto; padding: 22px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: .82rem; }
+.foot-in b { color: var(--paper); font-weight: 600; }
+.foot-in .tag { margin-left: auto; color: var(--green); font-weight: 500; }
+.nav { margin-left: auto; display: flex; gap: 6px; }
+.nav a { color: var(--paper); text-decoration: none; padding: 7px 14px; border-radius: 999px; font-weight: 500; font-size: .88rem; border: 1px solid #2c3027; }
+.nav a[aria-current="page"] { background: var(--green); color: var(--ink); border-color: var(--green); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: .92rem; }
+.btn:hover { background: var(--grafite); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--nevoa); }
+.btn.ghost:hover { border-color: var(--ink); }
+.btn.small { padding: 6px 12px; font-size: .82rem; border-radius: 8px; }
+.btn.danger { color: var(--crit); border-color: #e9c3bf; background: transparent; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+
+/* ---------- formulário ---------- */
+.form-wrap { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: start; }
+.steps { position: sticky; top: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 2px; }
+.steps button { all: unset; display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: .86rem; }
+.steps button:focus-visible { outline: 3px solid var(--green); }
+.steps button .dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--nevoa); display: grid; place-items: center; font-size: .7rem; font-weight: 600; flex: none; color: var(--musgo); }
+.steps button[aria-current="step"] { background: var(--soft); font-weight: 600; }
+.steps button[aria-current="step"] .dot { border-color: var(--ink); color: var(--ink); }
+.steps button.done .dot { background: var(--ink); border-color: var(--ink); color: var(--green); }
+.intro { background: var(--ink); color: var(--paper); border-radius: 14px; padding: 26px; margin-bottom: 18px; display: grid; gap: 10px; }
+.intro h1 { color: var(--paper); }
+.intro p { color: var(--nevoa); max-width: 62ch; }
+.intro .meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: .82rem; color: var(--paper); }
+.intro .meta span::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--green); border-radius: 2px; margin-right: 7px; vertical-align: 1px; }
+.progress { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 4px 0 18px; }
+.progress i { display: block; height: 100%; background: var(--green); width: 0; transition: width .3s; }
+.step-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
+.q { padding: 18px 0; border-top: 1px solid var(--line); }
+.q:first-of-type { border-top: 0; }
+.q-label { font-weight: 500; margin-bottom: 10px; display: block; max-width: 70ch; }
+.q-label .code { font-size: .72rem; font-weight: 600; color: var(--musgo); margin-right: 6px; }
+.q.err .q-label { color: var(--crit); }
+.q.err .q-label::after { content: " · responda esta pergunta"; font-size: .8rem; font-weight: 400; }
+.opts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.opt span { display: block; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); font-size: .9rem; height: 100%; cursor: pointer; }
+.opt input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.opt input:checked + span::before { content: "✓ "; color: var(--green); font-weight: 700; }
+.opt input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
+.field { width: 100%; max-width: 520px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); }
+textarea.field { max-width: 100%; min-height: 96px; resize: vertical; }
+.field:focus { border-color: var(--ink); outline: none; }
+.step-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.form-msg { color: var(--crit); font-size: .88rem; align-self: center; }
+
+.done-card { display: grid; gap: 16px; max-width: 760px; }
+.codebox { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78rem; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px; word-break: break-all; max-height: 140px; overflow: auto; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ok-note { color: var(--good); font-weight: 600; font-size: .88rem; }
+
+/* ---------- painel ---------- */
+.dash-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.banner { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: .86rem; margin-bottom: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.kpi { background: var(--ink); color: var(--paper); border-radius: 14px; padding: 16px 18px; display: grid; gap: 4px; }
+.kpi small { font-size: .7rem; font-weight: 600; letter-spacing: .6px; color: var(--green); text-transform: uppercase; }
+.kpi b { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.kpi span { font-size: .78rem; color: var(--nevoa); }
+.grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+.hbars { display: grid; gap: 10px; margin-top: 14px; }
+.hbar { display: grid; grid-template-columns: 210px 1fr 40px; gap: 10px; align-items: center; font-size: .86rem; }
+.track { position: relative; height: 14px; background: var(--soft); border-radius: 4px; }
+.track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--grafite); }
+.track .fill.lvl-crit { background: var(--crit); }
+.track .fill.lvl-warn { background: #D08A16; }
+.track .fill.lvl-mid { background: var(--musgo); }
+.track .fill.lvl-good { background: var(--green); }
+.track .tick { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--nevoa); }
+.scale { display: grid; grid-template-columns: 210px 1fr 40px; gap: 10px; font-size: .7rem; color: var(--musgo); }
+.scale div { position: relative; height: 14px; }
+.scale div span { position: absolute; transform: translateX(-50%); }
+.dist { display: grid; gap: 10px; margin-top: 14px; }
+.dist .hbar { grid-template-columns: 200px 1fr 30px; }
+
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.pill.lvl-crit { background: var(--crit-bg); color: var(--crit); }
+.pill.lvl-warn { background: var(--warn-bg); color: var(--warn); }
+.pill.lvl-mid { background: var(--mid-bg); color: var(--mid); }
+.pill.lvl-good { background: var(--good-bg); color: var(--good); }
+.pill.ex { background: var(--soft); color: var(--musgo); border: 1px dashed var(--nevoa); }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th { text-align: left; font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .4px; color: var(--musgo); padding: 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+th button { all: unset; cursor: pointer; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr.sel td { background: var(--soft); }
+.mini { display: inline-block; width: 60px; height: 6px; background: var(--soft); border-radius: 3px; vertical-align: middle; margin-left: 8px; position: relative; }
+.mini i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--ink); }
+
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.tools textarea { width: 100%; min-height: 84px; }
+
+/* detalhe */
+.detail { margin-top: 14px; }
+.d-head { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+.score-big { background: var(--ink); color: var(--paper); border-radius: 14px; padding: 16px 22px; text-align: right; min-width: 190px; }
+.score-big small { color: var(--green); font-size: .7rem; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+.score-big b { display: block; font-size: 2.6rem; font-weight: 800; line-height: 1; margin: 6px 0; }
+.score-big span { font-size: .78rem; color: var(--nevoa); }
+.profile { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: .84rem; color: var(--musgo); }
+.profile b { color: var(--ink); font-weight: 500; }
+.d-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 14px; }
+.plan { display: grid; gap: 10px; margin-top: 12px; counter-reset: p; }
+.plan li { list-style: none; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.plan li::before { counter-increment: p; content: counter(p); width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--green); display: grid; place-items: center; font-weight: 700; font-size: .8rem; }
+.plan ol { padding: 0; margin: 0; }
+.qlist { display: grid; gap: 6px; margin-top: 10px; }
+.qitem { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: .86rem; align-items: start; }
+.qitem.c { background: var(--crit-bg); }
+.qitem.g { background: var(--good-bg); }
+.qitem .sc { font-weight: 700; text-align: center; }
+.qitem em { font-style: normal; color: var(--musgo); font-size: .8rem; display: block; }
+.quote { border-left: 3px solid var(--green); padding: 4px 0 4px 12px; margin-top: 8px; }
+.loss { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 10px; }
+.loss b { font-size: 1.4rem; display: block; }
+details.all summary { cursor: pointer; font-weight: 600; margin-top: 14px; }
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 10px; font-size: .88rem; z-index: 9; }
+.toast b { color: var(--green); }
+
+@media (max-width: 900px) {
+  .form-wrap { grid-template-columns: 1fr; }
+  .steps { position: static; grid-template-columns: repeat(4, 1fr); }
+  .steps button .lbl { display: none; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .grid2, .tools, .d-grid { grid-template-columns: 1fr; }
+  .hbar, .scale { grid-template-columns: 130px 1fr 36px; }
+  .d-head { grid-template-columns: 1fr; }
+  .score-big { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip { border: 1.5px solid var(--nevoa); background: var(--paper); border-radius: 999px; padding: 6px 14px; font-weight: 500; font-size: .86rem; cursor: pointer; }
+.chip span { color: var(--musgo); margin-left: 4px; font-size: .78rem; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip[aria-pressed="true"] span { color: var(--green); }
+.opts.ramo { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.opts.ramo .opt span b { display: block; font-weight: 600; }
+.opts.ramo .opt span small { display: block; font-size: .78rem; color: var(--musgo); margin-top: 2px; }
+.opts.ramo .opt input:checked + span small { color: var(--nevoa); }
+.opts.ramo .opt input:checked + span::before { content: none; }
+.opts.ramo .opt input:checked + span b::before { content: "✓ "; color: var(--green); }
+.form-wrap .banner { margin: 14px 0 0; }
+/* v2: números, potencial, evidências, devolutiva */
+.q-hdr { margin: 22px 0 2px; padding-top: 14px; border-top: 2px solid var(--ink); font-weight: 700; font-size: 1rem; }
+.q-hdr:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.unit { display: flex; align-items: center; gap: 8px; }
+.unit span { color: var(--musgo); font-size: .86rem; }
+.kpis .kpi b.money { font-size: 1.35rem; }
+.ind td:nth-child(2), .ind td:nth-child(3) { text-align: right; white-space: nowrap; }
+.st { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.st.ok { background: var(--green); } .st.al { background: var(--crit); } .st.nd { background: var(--nevoa); }
+.pot-total { background: var(--ink); color: var(--paper); border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-top: 10px; }
+.pot-total b { font-size: 1.4rem; color: var(--green); }
+.score-pair { display: flex; gap: 10px; flex-wrap: wrap; }
+.score-big.alt { background: var(--grafite); }
+.ev-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.seg { display: inline-flex; border: 1px solid var(--nevoa); border-radius: 8px; overflow: hidden; }
+.seg button { all: unset; cursor: pointer; padding: 6px 10px; font-size: .8rem; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:focus-visible { outline: 3px solid var(--green); }
+.grp input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: .86rem; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 4px; }
+.prem { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+.prem label { font-size: .8rem; color: var(--musgo); display: grid; gap: 4px; }
+.prem input { padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; }
+/* devolutiva */
+.doc { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; max-width: 900px; margin: 0 auto; padding: clamp(20px, 4vw, 48px); }
+.doc-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+.doc h1 { font-size: 1.9rem; }
+.doc h2 { margin: 28px 0 10px; font-size: 1.15rem; }
+.doc p, .doc li { font-size: .95rem; }
+.doc table { font-size: .86rem; }
+.doc .lead { font-size: 1.05rem; margin-top: 8px; }
+.dk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.dk div { background: var(--ink); color: var(--paper); border-radius: 12px; padding: 14px 16px; }
+.dk small { color: var(--green); font-size: .7rem; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; display: block; }
+.dk b { font-size: 1.5rem; display: block; margin-top: 4px; }
+.dk span { font-size: .78rem; color: var(--nevoa); }
+.doc ul.check { padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.doc ul.check li::before { content: "☐ "; color: var(--musgo); }
+.doc-actions { max-width: 900px; margin: 0 auto 14px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+@media (max-width: 700px) { .dk { grid-template-columns: 1fr; } .ev-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <svg class="logo" viewBox="226 114 144 120" role="img" aria-label="Asset Gestão Financeira">
+      <g transform="translate(265.5,118) scale(0.5876)"><polygon fill="#41D801" points="42,0 70,0 112,72.75 98,97 70,97 56,72.75 42,97 14,97 0,72.75 14,48.5 42,48.5 28,24.25"/></g>
+      <text x="297.5" y="212" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-weight="700" font-size="46.6" fill="#FFFFFF">Asset</text>
+      <text x="297.5" y="229" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-weight="600" font-size="12.6" letter-spacing="0.5" fill="#FFFFFF">GESTÃO FINANCEIRA</text>
+    </svg>
+    <nav class="nav hidden" id="nav">
+      <a href="#painel" id="nav-painel">Painel</a>
+      <a href="#responder" id="nav-form">Formulário</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="view-form">
+    <div class="intro" id="intro">
+      <h1 id="intro-title">Diagnóstico Financeiro para Transportadoras</h1>
+      <p>Em 40 perguntas, um retrato de como sua transportadora controla caixa, preço do frete, frota, clientes, tributos e resultado. Na parte de números, valores aproximados servem; se não souber algum, deixe em branco.</p>
+      <div class="meta"><span>40 perguntas</span><span>15 minutos</span><span>Suas respostas ficam salvas neste navegador até o envio</span></div>
+    </div>
+    <div class="form-wrap" id="form-wrap">
+      <nav class="steps" id="steps" aria-label="Etapas"></nav>
+      <div class="card">
+        <div class="step-head"><h2 id="step-title"></h2><span class="muted small num" id="step-count"></span></div>
+        <p class="muted small" id="step-sub"></p>
+        <div class="progress"><i id="prog"></i></div>
+        <form id="form" novalidate></form>
+        <div class="step-nav">
+          <button class="btn ghost" id="prev" type="button">Voltar</button>
+          <span class="form-msg" id="form-msg"></span>
+          <button class="btn" id="next" type="button">Próxima etapa</button>
+        </div>
+      </div>
+    </div>
+    <div class="card done-card hidden" id="done">
+      <h2>Respostas concluídas</h2>
+      <p>Falta um passo: toque em <b>Enviar para a Asset pelo WhatsApp</b>. A mensagem com o código das suas respostas já vai pronta. É com ela que montamos o seu diagnóstico.</p>
+      <div class="codebox" id="code-out"></div>
+      <div class="row">
+        <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar para a Asset pelo WhatsApp</a>
+        <button class="btn ghost" id="copy-msg" type="button">Copiar mensagem</button>
+        <button class="btn ghost" id="review" type="button">Revisar respostas</button>
+      </div>
+      <p class="muted small">Se o WhatsApp não abrir, toque em Copiar mensagem e envie para a Asset no número <b class="num">(83) 99839-4332</b>.</p>
+    </div>
+  </section>
+
+  <section id="view-dash" class="hidden">
+    <div class="dash-head">
+      <div><h1>Painel da carteira</h1><p class="muted" id="dash-sub"></p></div>
+      <div class="row">
+        <button class="btn ghost" id="copy-tsv" type="button">Copiar tabela para Excel</button>
+        <a class="btn" href="#responder" id="new-interview">Preencher em entrevista</a>
+      </div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo de operação"></div>
+    <div class="banner hidden" id="banner"></div>
+
+    <div class="kpis">
+      <div class="kpi"><small>Empresas</small><b class="num" id="k-n">–</b><span id="k-n-sub"></span></div>
+      <div class="kpi"><small>Índice médio</small><b class="num" id="k-avg">–</b><span id="k-avg-sub"></span></div>
+      <div class="kpi"><small>Potencial identificado</small><b class="num money" id="k-pot">–</b><span>por ano, soma das empresas (meio da faixa)</span></div>
+      <div class="kpi"><small>Prioridade mais comum</small><b id="k-prio" style="font-size:1.05rem;line-height:1.3">–</b><span id="k-prio-sub"></span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Nota média por dimensão</h3>
+        <p class="muted small">Onde a carteira está mais fraca. Escala de 1 (inexistente) a 5 (excelente).</p>
+        <div class="hbars" id="dim-avg"></div>
+      </div>
+      <div class="card">
+        <h3>Empresas por classificação</h3>
+        <p class="muted small">Última resposta de cada empresa.</p>
+        <div class="dist" id="dist"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>Respostas recebidas</h3><span class="muted small">Clique em uma linha para ver o diagnóstico</span></div>
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+    </div>
+
+    <div class="detail" id="detail"></div>
+
+    <div class="tools">
+      <div class="card">
+        <h3>Receber respostas de um cliente</h3>
+        <p class="muted small">Cole aqui a mensagem que chegou no WhatsApp (ou só o código que começa com ASSETTR2).</p>
+        <textarea class="field" id="imp" placeholder="ASSETTR2.eyJ2IjoyL..."></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" id="imp-btn" type="button">Adicionar ao painel</button><span class="small" id="imp-msg"></span></div>
+      </div>
+      <div class="card">
+        <h3>Premissas de cálculo</h3>
+        <p class="muted small">Usadas nos indicadores e no potencial em R$ de todas as empresas. Ajuste na data da devolutiva.</p>
+        <div class="prem" id="prem"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Como usar</h3>
+      <p class="small muted" style="margin-top:6px">Compartilhe esta página com acesso por link. Quem abre o link vê só o formulário e envia o código pelo WhatsApp (83) 99839-4332. Peça para o dono, o financeiro e a operação responderem separadamente: o painel junta as respostas da mesma empresa e mostra onde elas discordam. Na entrevista, marque nas evidências o que a empresa conseguiu mostrar. Reaplique depois de 6 meses para ver a evolução.</p>
+    </div>
+  </section>
+
+  <section id="view-dev" class="hidden">
+    <div class="doc-actions">
+      <a class="btn ghost" href="#painel">Voltar ao painel</a>
+      <button class="btn" id="copy-dev" type="button">Copiar texto da devolutiva</button>
+    </div>
+    <article class="doc" id="dev"></article>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <svg width="22" height="19" viewBox="0 0 112 97" aria-hidden="true"><polygon fill="#41D801" points="42,0 70,0 112,72.75 98,97 70,97 56,72.75 42,97 14,97 0,72.75 14,48.5 42,48.5 28,24.25"/></svg>
+    <span><b>Asset Gestão Financeira</b> · Grupo FMS</span>
+    <span class="tag">O futuro se conta hoje.</span>
+  </div>
+</footer>
+<div class="toast hidden" id="toast" role="status"></div>
+<script>
+{
+/* ================= CONTATO E VERSÃO ================= */
+const ASSET_WA = "5583998394332"; // (83) 99839-4332
+const PREFIX = "ASSETTR2";
+const DRAFT_KEY = "asset-trc2-draft";
+
+/* ================= MODELO ================= */
+const OPS = [
+  { k: "fra", n: "Carga fracionada", inct: 9.18 },
+  { k: "lot", n: "Lotação (carga fechada)", inct: 6.84 },
+  { k: "dis", n: "Distribuição urbana e entregas", inct: 9.18 },
+  { k: "arm", n: "Transporte com armazenagem", inct: 8.0 },
+  { k: "mix", n: "Operação mista", inct: 8.0 },
+];
+const W = { F: .15, C: .25, O: .15, V: .10, R: .15, T: .10, P: .10 };
+const DIMS = [
+  { c: "F", n: "Caixa e capital de giro" },
+  { c: "C", n: "Custos e preço do frete" },
+  { c: "O", n: "Frota e operação" },
+  { c: "V", n: "Clientes e recebimentos" },
+  { c: "R", n: "Resultado e indicadores" },
+  { c: "T", n: "Tributos, pessoas e riscos" },
+  { c: "P", n: "Planejamento e gestão" },
+];
+const CLS = [
+  { min: 1.0, n: "Gestão crítica", k: "crit" },
+  { min: 2.0, n: "Gestão em desenvolvimento", k: "warn" },
+  { min: 3.0, n: "Gestão parcialmente estruturada", k: "mid" },
+  { min: 4.0, n: "Gestão avançada", k: "good" },
+  { min: 4.6, n: "Gestão de alta maturidade", k: "good" },
+];
+const ROLES = ["Dono ou sócio", "Financeiro ou administrativo", "Operação ou tráfego", "Contabilidade externa", "Outra função"];
+const ID = [
+  { c: "I1", q: "Nome da empresa (ou do grupo)", t: "text", req: true },
+  { c: "I2", q: "Seu nome", t: "text" },
+  { c: "I3", q: "Sua função na empresa", t: "one", req: true, o: ROLES },
+  { c: "I4", q: "Qual é a principal operação da empresa?", t: "one", req: true, o: OPS.map(o => o.n) },
+  { c: "I5", q: "Quantas empresas (CNPJs) fazem parte do grupo?", t: "one", o: ["Só esta", "2 ou 3", "4 ou mais"] },
+  { c: "I6", q: "Qual é o regime tributário da empresa principal?", t: "one", o: ["Simples Nacional", "Lucro Presumido", "Lucro Real", "Não sei"] },
+];
+const NUM = [
+  { c: "N1", q: "Faturamento médio mensal", u: "R$ por mês", m: true },
+  { c: "N2", q: "Veículos próprios em operação", u: "veículos" },
+  { c: "N3", q: "Quilômetros rodados por mês pela frota própria", u: "km por mês" },
+  { c: "N4", q: "Gasto mensal com diesel", u: "R$ por mês", m: true },
+  { c: "N5", q: "Gasto mensal com agregados e terceiros", u: "R$ por mês", m: true },
+  { c: "N6", q: "Folha mensal de motoristas e ajudantes, com encargos", u: "R$ por mês", m: true },
+  { c: "N7", q: "Prazo médio para receber dos clientes", u: "dias" },
+  { c: "N8", q: "Prazo médio para pagar diesel e fornecedores", u: "dias" },
+  { c: "N9", q: "Dívida total (financiamentos, capital de giro, antecipações)", u: "R$", m: true },
+  { c: "N10", q: "Parcelas mensais das dívidas", u: "R$ por mês", m: true },
+  { c: "N11", q: "Quanto do faturamento vem dos 3 maiores clientes", u: "% do faturamento" },
+  { c: "N12", q: "Meses desde o último reajuste geral do frete", u: "meses" },
+].map(x => ({ ...x, t: "number" }));
+const mk = (c, q, o, ev) => ({ c, q, t: "score", req: true, o: o.map(x => x[0]), p: o.map(x => x[1]), ev });
+const QS = {
+  F: [
+    mk("F1", "O dinheiro da empresa, o dos sócios e o das outras empresas do grupo são separados?", [["Sim, cada empresa e cada sócio com suas contas e registros", 5], ["Separados, mas há empréstimos e pagamentos cruzados sem contrato", 3], ["Não, o dinheiro circula misturado", 1]]),
+    mk("F2", "Com que frequência o fluxo de caixa projetado é atualizado?", [["Diariamente", 5], ["Semanalmente", 4], ["Mensalmente", 3], ["Esporadicamente", 2], ["Não temos fluxo de caixa", 1]], "Fluxo de caixa projetado e atualizado"),
+    mk("F3", "Os recebimentos de fretes e os pagamentos são conferidos com o extrato bancário?", [["Sempre", 5], ["Às vezes", 3], ["Nunca", 1]]),
+  ],
+  C: [
+    mk("C1", "A empresa sabe quanto custa rodar um quilômetro com cada tipo de veículo (custo por km)?", [["Sim, por veículo ou tipo, atualizado pelo menos a cada trimestre", 5], ["Sim, um valor médio da frota", 3], ["Não", 1]], "Planilha de custo por veículo ou por km"),
+    mk("C2", "Como a tabela de frete é definida?", [["Pelo custo do veículo e da rota, mais a margem desejada", 5], ["Custo calculado e comparação com o mercado", 4], ["Pelo preço do mercado ou pelo que o cliente aceita", 2], ["Por costume ou intuição", 1]]),
+    mk("C3", "Taxas e custos adicionais entram no frete cobrado (GRIS, seguro, pedágio, descarga, reentrega, estadia)?", [["Sim, todos os que se aplicam", 5], ["Alguns", 3], ["Não", 1]]),
+  ],
+  O: [
+    mk("O1", "Como o abastecimento é controlado?", [["Cartão frota ou sistema, com km/l por veículo e motorista", 5], ["Planilha com cálculo de km/l", 4], ["Só pelas notas, sem calcular o consumo", 2], ["Não controlamos", 1]], "Relatório de km/l por veículo"),
+    mk("O2", "Como funciona a manutenção da frota e dos pneus?", [["Plano preventivo por km, com histórico de cada veículo e pneu", 5], ["Preventiva de vez em quando", 3], ["Só corretiva, quando quebra", 1]]),
+    mk("O3", "A empresa mede a ocupação da frota (carga por viagem, km rodado vazio, dias parados)?", [["Sim, com indicador mensal", 5], ["Tenho uma noção", 3], ["Não", 1]]),
+  ],
+  V: [
+    mk("V1", "Todo CT-e emitido é conferido com o que foi faturado e cobrado do cliente?", [["Sim, sempre", 5], ["Às vezes", 3], ["Não", 1]]),
+    mk("V2", "Como os atrasos de clientes são cobrados?", [["Rotina de cobrança, com inadimplência acompanhada todo mês", 5], ["Cobramos quando percebemos o atraso", 3], ["Só quando falta dinheiro", 1]]),
+    mk("V3", "Os contratos com os principais clientes têm preço, prazo, reajuste pelo diesel e responsabilidade por avarias?", [["Todos", 5], ["A maioria", 4], ["Alguns", 2], ["Nenhum", 1]], "Contratos dos principais clientes"),
+  ],
+  R: [
+    mk("R1", "Como você sabe se a empresa teve lucro no último mês?", [["Por um demonstrativo de resultado (DRE) gerencial", 5], ["Pela contabilidade, meses depois", 3], ["Pelo saldo que sobrou no banco", 2], ["Não sei se teve lucro", 1]], "DRE gerencial do último mês"),
+    mk("R2", "A empresa sabe o resultado (lucro ou prejuízo) por cliente ou por rota?", [["Sim, dos principais", 5], ["De alguns", 3], ["Não", 1]]),
+    mk("R3", "A empresa sabe o resultado de cada veículo no mês (receita gerada menos custos)?", [["Sim, de todos", 5], ["De alguns", 3], ["Não", 1]]),
+  ],
+  T: [
+    mk("T1", "O regime tributário e os créditos de impostos foram revisados nos últimos 2 anos, com simulação?", [["Sim, com simulação e créditos conferidos", 5], ["Revisados, sem simulação", 3], ["Nunca revisamos ou não sei", 1]]),
+    mk("T2", "Os processos trabalhistas e outros riscos têm valor estimado e são acompanhados com o advogado?", [["Sim, com valor e chance de perda, revisados periodicamente", 5], ["Não temos processos", 5], ["Sabemos quais existem, sem valor estimado", 3], ["Não acompanhamos", 1]], "Relatório de processos com valores"),
+    mk("T3", "A jornada, as horas extras e o tempo de espera dos motoristas são controlados?", [["Sim, com controle eletrônico de jornada", 5], ["Controle manual", 3], ["Não", 1]]),
+  ],
+  P: [
+    mk("P1", "A empresa tem orçamento e metas?", [["Orçamento anual com metas mensais por linha ou cliente", 5], ["Só metas de faturamento", 3], ["Não", 1]], "Orçamento do ano"),
+    mk("P2", "Os resultados realizados são comparados com o planejado, e o dono analisa os números com que frequência?", [["Todo mês, em reunião de resultado", 5], ["De vez em quando", 3], ["Só quando surge um problema", 1]]),
+    mk("P3", "Compra, troca e renovação de veículos são decididas com cálculo de retorno e de impacto no caixa?", [["Sim, com cálculo de retorno e de caixa", 5], ["Com uma conta simples", 3], ["Pela necessidade ou oportunidade", 1]]),
+  ],
+};
+const OPEN = [{ c: "A1", q: "Qual é hoje a maior dificuldade da empresa, e que decisão você quer tomar com mais segurança nos próximos 12 meses?", t: "long" }];
+const SCORED = DIMS.flatMap(d => QS[d.c]);
+const EVQ = SCORED.filter(q => q.ev);
+const ALLQ = [...ID, ...NUM, ...SCORED, ...OPEN];
+
+/* Plano 30/60/90: 3 ações por dimensão */
+const ACT = {
+  F: [["Separar contas e registros de cada CNPJ e dos sócios; formalizar empréstimos entre empresas", "Sócios e financeiro", "Movimentos entre empresas sem contrato"], ["Fluxo de caixa semanal projetado para 13 semanas", "Financeiro", "Diferença entre caixa previsto e realizado"], ["Conciliação bancária diária e fechamento mensal", "Financeiro", "Contas conciliadas até o 5º dia útil"]],
+  C: [["Planilha de custo por veículo: fixo por mês e variável por km", "Asset e operação", "Custo por km por tipo de veículo"], ["Recalcular a tabela de frete pelo custo e comparar com o piso ANTT e o INCT", "Asset e comercial", "Margem por tabela e rota"], ["Taxas adicionais e cláusula de reajuste pelo diesel nas renovações", "Comercial", "% de contratos com gatilho do diesel"]],
+  O: [["Controle de abastecimento com km/l por veículo e motorista", "Operação", "km/l por veículo"], ["Plano de manutenção preventiva e controle de pneus por km", "Manutenção", "Manutenção e pneus por km"], ["Medir ocupação e km vazio; revisar rotas de retorno", "Tráfego", "% de km rodado vazio"]],
+  V: [["Conferir todo mês CT-e emitido x faturado", "Faturamento", "CT-e sem fatura"], ["Rotina de cobrança e relatório semanal de atrasos", "Financeiro", "Atrasos acima de 30 dias"], ["Revisar contratos dos 10 maiores clientes: prazo, reajuste e avarias", "Sócios e comercial", "Prazo médio de recebimento"]],
+  R: [["DRE gerencial mensal por linha de negócio", "Asset", "DRE até o 10º dia útil"], ["Resultado por cliente e por rota", "Asset e tráfego", "Margem de contribuição por cliente"], ["Resultado por veículo e ponto de equilíbrio da frota", "Asset", "Veículos com resultado negativo"]],
+  T: [["Simular Lucro Presumido x Real e conferir créditos de ICMS, PIS e Cofins", "Contabilidade e Asset", "Carga tributária sobre a receita"], ["Levantar processos com valor e chance de perda e provisionar", "Jurídico e Asset", "Passivo provisionado"], ["Controle eletrônico de jornada e revisão dos seguros", "RH e operação", "Horas extras sobre a folha"]],
+  P: [["Orçamento do próximo ano com metas por linha e cliente", "Sócios e Asset", "Orçamento aprovado"], ["Reunião mensal de resultado: realizado x orçado", "Sócios", "Reuniões realizadas no mês"], ["Painel em Power BI com TMS, abastecimento e financeiro", "Asset", "Painel atualizado toda semana"]],
+};
+const DOCS = {
+  F: ["Extratos bancários de todas as contas, por CNPJ (12 meses)", "Contratos de empréstimos e financiamentos", "Pagamentos e empréstimos entre empresas do grupo e sócios"],
+  C: ["Tabela de frete atual", "Custos fixos da frota: seguros, licenciamento, parcelas", "Notas de pneus e manutenção (12 meses)"],
+  O: ["Lista da frota: placa, tipo, ano, alienação", "Relatório de abastecimento ou do cartão frota (6 meses)", "Relatório do rastreador com km por veículo"],
+  V: ["CT-e emitidos (12 meses, planilha ou XML)", "Contas a receber em aberto por cliente", "Contratos dos principais clientes"],
+  R: ["DRE e balancete contábil dos últimos 2 anos, por CNPJ", "Folha de pagamento por função"],
+  T: ["Apuração de ICMS, PIS e Cofins (12 meses)", "Relatório de processos com valores e chance de perda", "Apólices de seguro de carga e frota"],
+  P: ["Orçamento ou metas do ano, se houver", "Relatórios gerenciais usados hoje"],
+};
+
+/* ================= PREMISSAS ================= */
+const P0 = { diesel: 7.28, taxa: 2.0, recMin: 30, recMax: 60, dMin: 3, dMax: 8 };
+const PREM = [
+  ["diesel", "Preço do diesel S10 (R$/l)", "ANP, PB, out/2026: R$ 7,28"],
+  ["taxa", "Custo do capital de giro (% ao mês)", ""],
+  ["recMin", "Recuperação da defasagem do frete, mínimo (%)", ""],
+  ["recMax", "Recuperação da defasagem do frete, máximo (%)", ""],
+  ["dMin", "Economia de diesel com controle, mínimo (%)", ""],
+  ["dMax", "Economia de diesel com controle, máximo (%)", ""],
+];
+
+/* ================= UTIL ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt1 = x => x == null ? "–" : x.toFixed(1).replace(".", ",");
+const fmt2 = x => x == null ? "–" : x.toFixed(2).replace(".", ",");
+const fnum = (x, d = 0) => x == null || !isFinite(x) ? "–" : x.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fR = x => x == null || !isFinite(x) ? "–" : "R$ " + fnum(x);
+const fRk = x => { if (x == null || !isFinite(x)) return "–"; if (Math.abs(x) >= 1e6) return "R$ " + fnum(x / 1e6, 1) + " mi"; if (Math.abs(x) >= 1e3) return "R$ " + fnum(x / 1e3) + " mil"; return fR(x); };
+const fpct = x => x == null || !isFinite(x) ? "–" : fnum(x, 1) + "%";
+const fdate = iso => { const d = new Date(iso); return isNaN(d) ? "–" : d.toLocaleDateString("pt-BR"); };
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\b(ltda|me|epp|eireli|s\/?a|sa)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const qdef = c => ALLQ.find(q => q.c === c);
+const has = v => v != null && v !== "" && isFinite(v);
+function ans(a, c) { const q = qdef(c), v = a[c]; if (!q || v == null) return ""; if (q.t === "score" || q.t === "one") return q.o[v] ?? ""; if (q.t === "number") return q.m ? fR(v) : fnum(v) + (q.u.startsWith("%") ? "%" : " " + q.u.split(" ")[0]); return v; }
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+let toastT;
+function toast(html) { const t = $("toast"); t.innerHTML = html; t.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 2800); }
+async function copy(text, okMsg) { try { await navigator.clipboard.writeText(text); toast(okMsg); } catch (e) { toast("Não consegui copiar. Selecione o texto e use Ctrl+C."); } }
+function classify(x) { let r = CLS[0]; for (const c of CLS) if (x >= c.min - 1e-9) r = c; return r; }
+
+/* ================= CÁLCULO ================= */
+function dimsOf(qs) {
+  const dims = {};
+  for (const d of DIMS) { const v = QS[d.c].map(q => qs[q.c]).filter(x => x != null); dims[d.c] = v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; }
+  const ok = DIMS.every(d => dims[d.c] != null);
+  return { dims, index: ok ? Math.round(DIMS.reduce((s, d) => s + dims[d.c] * W[d.c], 0) * 100) / 100 : null };
+}
+function indicators(a, P) {
+  const f = a.N1, out = [];
+  const add = (n, v, txt, ref, alert, nd) => out.push({ n, v, txt, ref, st: nd ? "nd" : alert ? "al" : "ok" });
+  const pf = (x) => has(x) && has(f) && f > 0 ? x / f * 100 : null;
+  const dp = pf(a.N4); add("Diesel sobre o faturamento", dp, fpct(dp), "alerta acima de 35%", dp > 35, dp == null);
+  const litros = has(a.N4) ? a.N4 / P.diesel : null;
+  const kml = has(a.N3) && litros > 0 ? a.N3 / litros : null; const kmlOut = kml != null && (kml < 1.5 || kml > 7); add("Consumo estimado (km por litro)", kml, fnum(kml, 2), kmlOut ? "fora da faixa usual: conferir km rodado ou gasto com diesel" : "carreta 2,2–2,8 · truck 3–3,8 · VUC 4–6", kmlOut, kml == null);
+  const dkm = has(a.N4) && a.N3 > 0 ? a.N4 / a.N3 : null; add("Diesel por km rodado", dkm, dkm == null ? "–" : "R$ " + fnum(dkm, 2), "base do custo variável", false, dkm == null);
+  const kmv = has(a.N3) && a.N2 > 0 ? a.N3 / a.N2 : null; add("Km por veículo por mês", kmv, fnum(kmv), "veículo parado é custo fixo sem receita", false, kmv == null);
+  const rv = has(f) && a.N2 > 0 ? (f - (a.N5 || 0)) / a.N2 : null; add("Faturamento da frota própria por veículo", rv, fR(rv), "faturamento menos terceiros, por veículo", false, rv == null);
+  const fp = pf(a.N6); add("Folha de motoristas sobre o faturamento", fp, fpct(fp), "acompanhar a tendência", false, fp == null);
+  const ap = pf(a.N5); add("Agregados e terceiros sobre o faturamento", ap, fpct(ap), "comparar com o custo da frota própria", false, ap == null);
+  const ciclo = has(a.N7) && has(a.N8) ? a.N7 - a.N8 : null; add("Ciclo financeiro (receber menos pagar)", ciclo, ciclo == null ? "–" : fnum(ciclo) + " dias", "alerta acima de 20 dias", ciclo > 20, ciclo == null);
+  const giro = ciclo != null && has(f) ? Math.max(0, ciclo) * f / 30 : null; add("Dinheiro financiando clientes", giro, fR(giro), "faturamento por dia × ciclo", false, giro == null);
+  const pp = pf(a.N10); add("Parcelas de dívidas sobre o faturamento", pp, fpct(pp), "alerta acima de 10%", pp > 10, pp == null);
+  const dm = has(a.N9) && f > 0 ? a.N9 / f : null; add("Dívida em meses de faturamento", dm, dm == null ? "–" : fnum(dm, 1) + " meses", "alerta acima de 3 meses", dm > 3, dm == null);
+  add("Concentração nos 3 maiores clientes", a.N11, has(a.N11) ? fpct(a.N11) : "–", "alerta acima de 50%", a.N11 > 50, !has(a.N11));
+  const op = OPS[a.I4] || OPS[4];
+  const def = has(a.N12) ? op.inct * Math.min(a.N12, 24) / 12 : null;
+  add("Meses sem reajuste do frete", a.N12, has(a.N12) ? fnum(a.N12) + " meses" : "–", has(a.N12) ? `custos do setor subiram ~${fnum(def, 1)}% no período (INCT)` : "INCT 12 meses: fracionado 9,18% · lotação 6,84%", a.N12 >= 12, !has(a.N12));
+  return out;
+}
+function potential(a, qs, P) {
+  const f = a.N1, items = [];
+  const op = OPS[a.I4] || OPS[4];
+  if (has(f) && a.N12 >= 6) {
+    const g = op.inct * Math.min(a.N12, 24) / 12 / 100;
+    items.push({ n: "Reajuste do frete", base: `${fnum(a.N12)} meses sem reajuste; custos do setor subiram cerca de ${fnum(g * 100, 1)}% (INCT da NTC). Considera recuperar de ${P.recMin}% a ${P.recMax}% disso.`, lo: f * 12 * g * P.recMin / 100, hi: f * 12 * g * P.recMax / 100 });
+  }
+  if (has(a.N4)) {
+    const strong = (qs.O1 || 0) >= 4;
+    const lo = strong ? 1 : P.dMin, hi = (strong ? 3 : P.dMax) + ((qs.O3 || 5) <= 2 ? 2 : 0);
+    items.push({ n: "Diesel", base: `Gasto anual de ${fRk(a.N4 * 12)}. Economia de ${fnum(lo)}% a ${fnum(hi)}% com controle de km/l${(qs.O3 || 5) <= 2 ? " e redução do km vazio" : ""}.`, lo: a.N4 * 12 * lo / 100, hi: a.N4 * 12 * hi / 100 });
+  }
+  if (has(f) && a.C3 != null && a.C3 > 0) {
+    const r = a.C3 === 1 ? [0.5, 1.5] : [1, 2.5];
+    items.push({ n: "Taxas adicionais não cobradas", base: `GRIS, pedágio, descarga, reentrega e estadia: ${fnum(r[0], 1)}% a ${fnum(r[1], 1)}% do faturamento (hipótese a validar nos CT-e).`, lo: f * 12 * r[0] / 100, hi: f * 12 * r[1] / 100 });
+  }
+  if (has(f) && a.N7 >= 30) {
+    const t = P.taxa / 100;
+    items.push({ n: "Prazo de recebimento", base: `Receber de 10 a 15 dias antes libera ${fRk(f / 30 * 10)} a ${fRk(f / 30 * 15)} de caixa; o ganho é o custo financeiro evitado a ${fnum(P.taxa, 1)}% ao mês.`, lo: f / 30 * 10 * t * 12, hi: f / 30 * 15 * t * 12 });
+  }
+  const lo = items.reduce((s, x) => s + x.lo, 0), hi = items.reduce((s, x) => s + x.hi, 0);
+  return { items, lo, hi, mid: items.length ? (lo + hi) / 2 : null };
+}
+function alertsOf(a, ind) {
+  const al = [];
+  const g = n => ind.find(x => x.n === n);
+  if (a.N12 >= 12) al.push("Frete sem reajuste geral há mais de um ano. A NTC&Logística apontou defasagem média de 10,5% entre frete e custo (ago/2026).");
+  if (a.C2 >= 2) al.push("Tabela de frete definida pelo mercado ou por costume. O piso mínimo da ANTT em vigor desde 30/09/2026 usa diesel de referência de R$ 7,33/l.");
+  if (a.C1 === 2) al.push("Sem custo por km, não há como saber se cada rota e cada cliente dão lucro.");
+  if (g("Ciclo financeiro (receber menos pagar)").st === "al") al.push("A empresa recebe bem depois de pagar o diesel: está financiando os clientes com capital próprio ou de banco.");
+  if (a.I5 >= 1 && a.F1 >= 1) al.push("Grupo com mais de uma empresa e dinheiro circulando entre elas sem contrato: resultado de cada CNPJ distorcido e risco fiscal e trabalhista.");
+  if (a.N11 > 50) al.push("Mais da metade do faturamento em 3 clientes: baixo poder de negociação de preço e prazo.");
+  if (g("Parcelas de dívidas sobre o faturamento").st === "al" || g("Dívida em meses de faturamento").st === "al") al.push("Dívidas pesadas para o tamanho do faturamento: renegociação e cronograma de caixa entram no início do plano.");
+  if (g("Diesel sobre o faturamento").st === "al") al.push("Diesel acima de 35% do faturamento: frete defasado, consumo alto ou ambos.");
+  if (a.T2 === 3) al.push("Processos trabalhistas sem acompanhamento: o passivo pode não estar no resultado nem no caixa.");
+  if (a.I6 === 1 || a.I6 === 2) al.push("Reforma Tributária: os campos de IBS e CBS no CT-e passaram a ser exigidos em 03/08/2026; diesel, pneus e manutenção passam a gerar crédito.");
+  return al;
+}
+const MISSING_ORDER = NUM.map(q => q.c);
+function evaluate(row, P) {
+  const a = row.a, ev = row.ev || {};
+  const qs = {}, qsv = {};
+  for (const q of SCORED) { const i = a[q.c]; if (Number.isInteger(i) && q.p[i] != null) { qs[q.c] = q.p[i]; qsv[q.c] = q.ev && ev[q.c] === "nao" ? 1 : q.p[i]; } }
+  const d = dimsOf(qs), dv = dimsOf(qsv);
+  const verified = EVQ.filter(q => ev[q.c] === "sim" || ev[q.c] === "nao").length;
+  const weakest = d.index != null ? DIMS.reduce((m, x) => (d.dims[x.c] < d.dims[m.c] ? x : m), DIMS[0]) : null;
+  const gaps = DIMS.map(x => ({ d: x, v: d.dims[x.c], g: d.dims[x.c] == null ? 0 : (5 - d.dims[x.c]) * W[x.c] })).filter(x => x.v != null).sort((x, y) => y.g - x.g).slice(0, 3);
+  const ind = indicators(a, P), pot = potential(a, qs, P);
+  const missing = NUM.filter(q => !has(a[q.c]));
+  return { op: OPS[a.I4] || null, qs, dims: d.dims, index: d.index, cls: d.index != null ? classify(d.index) : null, indexV: verified ? dv.index : null, verified, weakest, gaps, ind, pot, alerts: alertsOf(a, ind), missing, key: norm(a.I1) };
+}
+
+/* ================= CÓDIGO DE ENVIO ================= */
+function b64e(s) { const b = new TextEncoder().encode(s); let bin = ""; b.forEach(x => bin += String.fromCharCode(x)); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64d(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const bin = atob(s); return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))); }
+const encode = (a, date) => PREFIX + "." + b64e(JSON.stringify({ v: 2, d: date, a }));
+function sanitize(a) {
+  const out = {};
+  for (const q of ALLQ) {
+    const v = a[q.c];
+    if (v == null || v === "") continue;
+    if (q.t === "score" || q.t === "one") { if (Number.isInteger(v) && v >= 0 && v < q.o.length) out[q.c] = v; }
+    else if (q.t === "number") { const n = Number(v); if (isFinite(n) && n >= 0 && n < 1e12) out[q.c] = n; }
+    else out[q.c] = String(v).slice(0, 2000);
+  }
+  return out;
+}
+function decode(text) {
+  const t = String(text);
+  if (!t.includes(PREFIX + ".") && /ASSET(TR1|1|2)\./.test(t)) throw new Error("Este código é de outro diagnóstico da Asset. Cole no painel daquele diagnóstico.");
+  const m = t.match(new RegExp(PREFIX + "\\.[A-Za-z0-9_-]+"));
+  if (!m) throw new Error(`Não encontrei um código ${PREFIX} no texto colado.`);
+  let obj;
+  try { obj = JSON.parse(b64d(m[0].slice(PREFIX.length + 1))); } catch (e) { throw new Error("O código está incompleto. Peça ao cliente para copiar a mensagem inteira de novo."); }
+  if (!obj || obj.v !== 2 || typeof obj.a !== "object") throw new Error("Código em formato desconhecido.");
+  const a = sanitize(obj.a);
+  if (!a.I1) throw new Error("O código não traz o nome da empresa.");
+  if (a.I4 == null) throw new Error("O código não traz o tipo de operação.");
+  return { code: m[0], a, d: typeof obj.d === "string" ? obj.d : new Date().toISOString() };
+}
+function hashId(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "c" + (h >>> 0).toString(36); }
+
+/* ================= ESTADO ================= */
+const S = {
+  editor: false, db: null, dbOk: false, rows: [], loaded: false, P: { ...P0, ...(store("asset-trc2-prem") || {}) },
+  step: 0, a: store(DRAFT_KEY) || {}, tried: new Set(), sel: null, sort: { k: "date", dir: -1 }, f: "all", interview: false,
+};
+
+/* ================= FORMULÁRIO ================= */
+const hdr = t => ({ hdr: t });
+const STEPS = [
+  { t: "Sobre a empresa", sub: "Nome, função e tipo de operação são obrigatórios.", items: ID },
+  { t: "Os números", sub: "Valores aproximados servem. Se não souber algum, deixe em branco: isso também ajuda o diagnóstico.", items: NUM },
+  { t: "Caixa e preço do frete", sub: "Escolha a alternativa que mais se parece com a rotina atual.", items: [hdr(DIMS[0].n), ...QS.F, hdr(DIMS[1].n), ...QS.C] },
+  { t: "Frota e clientes", sub: "Escolha a alternativa que mais se parece com a rotina atual.", items: [hdr(DIMS[2].n), ...QS.O, hdr(DIMS[3].n), ...QS.V] },
+  { t: "Resultado, riscos e planejamento", sub: "Escolha a alternativa que mais se parece com a rotina atual.", items: [hdr(DIMS[4].n), ...QS.R, hdr(DIMS[5].n), ...QS.T, hdr(DIMS[6].n), ...QS.P] },
+  { t: "Para fechar", sub: "Uma pergunta aberta. Ela ajuda muito na conversa de devolutiva.", items: OPEN },
+];
+const realQ = st => st.items.filter(q => q.c);
+const filled = c => S.a[c] != null && S.a[c] !== "";
+const stepComplete = st => realQ(st).every(q => !q.req || filled(q.c));
+const stepTouched = st => realQ(st).some(q => filled(q.c));
+function progress() { $("prog").style.width = Math.round(ALLQ.filter(q => filled(q.c)).length / ALLQ.length * 100) + "%"; }
+function renderSteps() { $("steps").innerHTML = STEPS.map((s, i) => { const ok = stepComplete(s) && stepTouched(s); return `<button type="button" data-i="${i}" ${i === S.step ? 'aria-current="step"' : ""} class="${ok ? "done" : ""}"><span class="dot">${ok ? "✓" : i + 1}</span><span class="lbl">${esc(s.t)}</span></button>`; }).join(""); }
+function renderStep() {
+  const st = STEPS[S.step];
+  $("step-title").textContent = st.t; $("step-sub").textContent = st.sub;
+  $("step-count").textContent = `Etapa ${S.step + 1} de ${STEPS.length}`;
+  progress();
+  $("form").innerHTML = st.items.map(qHtml).join("");
+  $("prev").style.visibility = S.step === 0 ? "hidden" : "visible";
+  $("next").textContent = S.step === STEPS.length - 1 ? (S.interview ? "Salvar no painel" : "Concluir e gerar mensagem") : "Próxima etapa";
+  $("form-msg").textContent = "";
+  renderSteps();
+}
+function qHtml(q) {
+  if (q.hdr) return `<h3 class="q-hdr">${esc(q.hdr)}</h3>`;
+  const err = S.tried.has(S.step) && q.req && !filled(q.c);
+  const lab = `<span class="q-label" id="l-${q.c}"><span class="code">${q.c}</span>${esc(q.q)}${q.req && q.t !== "score" ? " *" : ""}</span>`;
+  let body = "";
+  if (q.t === "score" || q.t === "one") body = `<div class="opts" role="radiogroup" aria-labelledby="l-${q.c}">${q.o.map((o, i) => `<label class="opt"><input type="radio" id="${q.c}-${i}" name="${q.c}" value="${i}" ${S.a[q.c] === i ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</div>`;
+  else if (q.t === "long") body = `<textarea class="field" id="f-${q.c}" name="${q.c}" aria-labelledby="l-${q.c}">${esc(S.a[q.c] || "")}</textarea>`;
+  else if (q.t === "number") body = `<div class="unit"><input class="field" style="max-width:220px" type="number" min="0" step="any" inputmode="decimal" id="f-${q.c}" name="${q.c}" aria-labelledby="l-${q.c}" value="${S.a[q.c] ?? ""}"><span>${esc(q.u)}</span></div>`;
+  else body = `<input class="field" type="text" id="f-${q.c}" name="${q.c}" aria-labelledby="l-${q.c}" value="${esc(S.a[q.c] || "")}">`;
+  return `<div class="q ${err ? "err" : ""}" data-c="${q.c}">${lab}${body}</div>`;
+}
+const saveDraft = () => { if (!S.interview) store(DRAFT_KEY, S.a); };
+$("form").addEventListener("input", e => {
+  const el = e.target, c = el.name, q = qdef(c); if (!q) return;
+  if (q.t === "score" || q.t === "one") S.a[c] = Number(el.value);
+  else if (q.t === "number") { if (el.value === "" || !isFinite(Number(el.value))) delete S.a[c]; else S.a[c] = Number(el.value); }
+  else { if (el.value === "") delete S.a[c]; else S.a[c] = el.value; }
+  const box = el.closest(".q"); if (box && filled(c)) box.classList.remove("err");
+  saveDraft(); progress(); renderSteps();
+});
+$("form").addEventListener("submit", e => e.preventDefault());
+$("steps").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.step = Number(b.dataset.i); renderStep(); window.scrollTo({ top: 0 }); });
+$("prev").addEventListener("click", () => { if (S.step > 0) { S.step--; renderStep(); window.scrollTo({ top: 0 }); } });
+$("next").addEventListener("click", () => {
+  if (!stepComplete(STEPS[S.step])) {
+    S.tried.add(S.step); renderStep(); $("form-msg").textContent = "Faltam respostas nesta etapa.";
+    const first = document.querySelector(".q.err"); if (first) first.scrollIntoView({ block: "center" });
+    return;
+  }
+  if (S.step < STEPS.length - 1) { S.step++; renderStep(); window.scrollTo({ top: 0 }); return; }
+  const missing = STEPS.findIndex(s => !stepComplete(s));
+  if (missing >= 0) { S.tried.add(missing); S.step = missing; renderStep(); $("form-msg").textContent = "Ainda há perguntas sem resposta nesta etapa."; return; }
+  finish();
+});
+async function finish() {
+  const a = sanitize(S.a), d = new Date().toISOString();
+  if (S.interview) {
+    const id = "e" + Date.now().toString(36);
+    const ok = await saveRow({ id, d, a, origem: "entrevista", ev: {}, grupo: [] });
+    S.interview = false; S.a = store(DRAFT_KEY) || {}; S.step = 0; S.tried.clear();
+    S.sel = id; S.f = "all"; location.hash = "#painel";
+    toast(ok ? "<b>Salvo.</b> Diagnóstico adicionado ao painel." : "Salvo só nesta visita (o banco de dados não respondeu).");
+    return;
+  }
+  const code = encode(a, d);
+  const msg = `Olá! Concluí o Diagnóstico Financeiro para Transportadoras da Asset (${a.I1}, ${ROLES[a.I3]}). Segue o código das minhas respostas:\n\n${code}`;
+  $("code-out").textContent = code;
+  $("wa").href = "https://wa.me/" + ASSET_WA + "?text=" + encodeURIComponent(msg);
+  $("copy-msg").onclick = () => copy(msg, "<b>Copiado.</b> Agora envie para a Asset.");
+  $("intro").classList.add("hidden"); $("form-wrap").classList.add("hidden"); $("done").classList.remove("hidden");
+  window.scrollTo({ top: 0 });
+}
+$("review").addEventListener("click", () => { $("done").classList.add("hidden"); $("intro").classList.remove("hidden"); $("form-wrap").classList.remove("hidden"); S.step = 0; renderStep(); });
+
+/* ================= DADOS (dono) ================= */
+async function saveRow(row) {
+  S.rows = [...S.rows.filter(r => r.id !== row.id), row];
+  if (S.db) { try { await S.db.collection("diagnosticos").doc(row.id).set(row); return true; } catch (e) { console.warn(e); } }
+  refresh(); return false;
+}
+async function deleteRow(id) {
+  if (S.db) { try { await S.db.collection("diagnosticos").doc(id).delete(); } catch (e) { toast("Não consegui excluir agora. Tente de novo."); return; } }
+  S.rows = S.rows.filter(r => r.id !== id); if (S.sel === id) S.sel = null; refresh();
+}
+async function savePrem() {
+  store("asset-trc2-prem", S.P);
+  if (S.db) { try { await S.db.collection("config").doc("premissas").set(S.P); } catch (e) { console.warn(e); } }
+}
+const allRows = () => S.rows.map(r => ({ ...r, sc: evaluate(r, S.P) }));
+const sameCo = (rows, r) => rows.filter(x => x.sc.key && x.sc.key === r.sc.key);
+function latestPerCompany(rows) { const m = new Map(); for (const r of rows) { const o = m.get(r.sc.key); if (!o || r.d > o.d) m.set(r.sc.key, r); } return [...m.values()]; }
+
+/* ================= PAINEL ================= */
+const lvl = x => x == null ? "" : "lvl-" + classify(x).k;
+function bar(label, v, max, cls, valTxt) {
+  const ticks = max === 5 ? [1, 2, 3, 4].map(t => `<span class="tick" style="left:${t / 5 * 100}%"></span>`).join("") : "";
+  return `<div class="hbar"><span>${esc(label)}</span><div class="track">${ticks}<div class="fill ${cls}" style="width:${!v ? 0 : Math.max(2, v / max * 100)}%"></div></div><b class="num">${valTxt}</b></div>`;
+}
+const scaleRow = () => `<div class="scale"><span></span><div>${[0, 1, 2, 3, 4, 5].map(t => `<span style="left:${t / 5 * 100}%">${t}</span>`).join("")}</div><span></span></div>`;
+const avgOf = v => { v = v.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+
+function renderDash() {
+  const every = allRows(), empty = !every.length;
+  const rows = S.f === "all" ? every : every.filter(r => r.sc.op && r.sc.op.k === S.f);
+  const cos = latestPerCompany(rows).filter(r => r.sc.index != null);
+  const fOp = OPS.find(r => r.k === S.f);
+  $("dash-sub").textContent = empty ? "Nenhum diagnóstico recebido ainda. Quando um cliente responder, cole a mensagem dele em Receber respostas de um cliente, no fim da página." : `${every.length} resposta${every.length > 1 ? "s" : ""} de ${latestPerCompany(every).length} empresa${latestPerCompany(every).length > 1 ? "s" : ""}`;
+  $("chips").innerHTML = [{ k: "all", n: "Todas as operações" }, ...OPS].map(r => { const n = r.k === "all" ? every.length : every.filter(x => x.sc.op && x.sc.op.k === r.k).length; return `<button type="button" class="chip" data-f="${r.k}" aria-pressed="${S.f === r.k}">${esc(r.n)} <span class="num">${n}</span></button>`; }).join("");
+  const banner = $("banner");
+  if (S.loaded && !S.dbOk) { banner.textContent = "O banco de dados não está disponível nesta visita. O que você adicionar agora fica só nesta aba até ela ser fechada."; banner.classList.remove("hidden"); } else banner.classList.add("hidden");
+
+  const avg = avgOf(cos.map(r => r.sc.index));
+  $("k-n").textContent = cos.length; $("k-n-sub").textContent = fOp ? fOp.n : "com diagnóstico completo";
+  $("k-avg").textContent = fmt2(avg); $("k-avg-sub").textContent = avg != null ? classify(avg).n : "escala de 1 a 5";
+  const pot = cos.reduce((s, r) => s + (r.sc.pot.mid || 0), 0);
+  $("k-pot").textContent = pot ? fRk(pot) : "–";
+  const pc = {}; cos.forEach(r => pc[r.sc.weakest.c] = (pc[r.sc.weakest.c] || 0) + 1);
+  const top = Object.entries(pc).sort((x, y) => y[1] - x[1])[0];
+  $("k-prio").textContent = top ? DIMS.find(d => d.c === top[0]).n : "–"; $("k-prio-sub").textContent = top ? `mais fraca em ${top[1]} de ${cos.length}` : "";
+  $("dim-avg").innerHTML = DIMS.map(d => { const m = avgOf(cos.map(r => r.sc.dims[d.c])); return bar(d.n, m, 5, lvl(m), fmt1(m)); }).join("") + scaleRow();
+  const maxC = Math.max(1, ...CLS.map(c => cos.filter(r => r.sc.cls.n === c.n).length));
+  $("dist").innerHTML = CLS.map(c => { const n = cos.filter(r => r.sc.cls.n === c.n).length; return bar(c.n, n, maxC, "lvl-" + c.k, n); }).join("");
+
+  const k = S.sort.k, dir = S.sort.dir;
+  const key = r => k === "name" ? r.a.I1.toLowerCase() : k === "date" ? r.d : k === "pot" ? (r.sc.pot.mid || 0) : (r.sc.index ?? -1);
+  const sorted = [...rows].sort((x, y) => (key(x) > key(y) ? 1 : key(x) < key(y) ? -1 : 0) * dir);
+  const arrow = c => S.sort.k === c ? (S.sort.dir > 0 ? " ↑" : " ↓") : "";
+  $("tbl").innerHTML = `<thead><tr><th><button data-sort="name">Empresa${arrow("name")}</button></th><th>Respondente</th><th><button data-sort="date">Data${arrow("date")}</button></th><th><button data-sort="index">Índice${arrow("index")}</button></th><th>Comprovado</th><th><button data-sort="pot">Potencial/ano${arrow("pot")}</button></th><th>Prioridade</th><th></th></tr></thead><tbody>` +
+    (sorted.length ? sorted.map(r => `<tr data-id="${esc(r.id)}" style="cursor:pointer"><td><b style="font-weight:600">${esc(r.a.I1)}</b>${r.origem === "entrevista" ? ' <span class="muted small">entrevista</span>' : ""}</td><td class="small">${esc(ROLES[r.a.I3] || "")}${r.a.I2 ? `<br><span class="muted">${esc(r.a.I2)}</span>` : ""}</td><td class="num">${fdate(r.d)}</td><td class="num"><b>${fmt2(r.sc.index)}</b><span class="mini"><i style="width:${(r.sc.index || 0) / 5 * 100}%"></i></span></td><td class="num">${r.sc.indexV != null ? fmt2(r.sc.indexV) : '<span class="muted small">verificar</span>'}</td><td class="num">${r.sc.pot.items.length ? `${fRk(r.sc.pot.lo)} a ${fRk(r.sc.pot.hi)}` : "–"}</td><td class="small">${r.sc.weakest ? esc(r.sc.weakest.n) : "–"}</td><td><button class="btn small danger" data-del="${esc(r.id)}" type="button">Excluir</button></td></tr>`).join("") : `<tr><td colspan="8" class="muted">${empty ? "Nenhum diagnóstico recebido ainda." : "Nenhuma empresa com esta operação ainda."}</td></tr>`) + "</tbody>";
+  if (!S.sel || !rows.find(r => r.id === S.sel)) S.sel = sorted[0]?.id || null;
+  [...$("tbl").querySelectorAll("tr[data-id]")].forEach(tr => tr.classList.toggle("sel", tr.dataset.id === S.sel));
+  renderDetail(every.find(r => r.id === S.sel), every);
+  renderPrem();
+}
+function renderPrem() {
+  if ($("prem").dataset.done) return; $("prem").dataset.done = "1";
+  $("prem").innerHTML = PREM.map(([k, l, h]) => `<label>${esc(l)}<input type="number" step="any" min="0" data-p="${k}" value="${S.P[k]}">${h ? `<span>${esc(h)}</span>` : ""}</label>`).join("");
+}
+$("prem").addEventListener("change", e => { const k = e.target.dataset.p; if (!k) return; const v = Number(e.target.value); if (!isFinite(v) || v < 0) { e.target.value = S.P[k]; return; } S.P[k] = v; savePrem(); renderDash(); toast("<b>Premissa salva.</b> Cálculos atualizados."); });
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; S.f = b.dataset.f; S.sel = null; renderDash(); });
+let delArm = null;
+$("tbl").addEventListener("click", e => {
+  const s = e.target.closest("[data-sort]");
+  if (s) { const k = s.dataset.sort; S.sort = { k, dir: S.sort.k === k ? -S.sort.dir : (k === "name" ? 1 : -1) }; renderDash(); return; }
+  const d = e.target.closest("[data-del]");
+  if (d) {
+    e.stopPropagation();
+    if (delArm === d.dataset.del) { delArm = null; deleteRow(d.dataset.del); }
+    else { delArm = d.dataset.del; d.textContent = "Confirmar exclusão"; setTimeout(() => { if (delArm === d.dataset.del) { delArm = null; d.textContent = "Excluir"; } }, 4000); }
+    return;
+  }
+  const tr = e.target.closest("tr[data-id]");
+  if (tr) { S.sel = tr.dataset.id; renderDash(); $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+
+function plan9(sc) {
+  const out = [];
+  [0, 1, 2].forEach((k, i) => sc.gaps.forEach(g => { const x = ACT[g.d.c][k]; out.push({ prazo: ["30 dias", "60 dias", "90 dias"][i], dim: g.d.n, a: x[0], r: x[1], k: x[2] }); }));
+  return out;
+}
+function docsList(sc) {
+  const dims = DIMS.filter(d => d.c === "R" || (sc.dims[d.c] != null && sc.dims[d.c] < 4));
+  return dims.flatMap(d => DOCS[d.c]);
+}
+function divergences(r, every) {
+  const others = sameCo(every, r).filter(x => x.id !== r.id && x.sc.index != null);
+  if (!others.length) return { others, list: [] };
+  const grp = [r, ...others];
+  const list = SCORED.map(q => { const v = grp.map(x => x.sc.qs[q.c]).filter(x => x != null); return { q, spread: v.length > 1 ? Math.max(...v) - Math.min(...v) : 0 }; }).filter(x => x.spread >= 2);
+  return { others, list, grp };
+}
+function renderDetail(r, every) {
+  if (!r) { $("detail").innerHTML = ""; return; }
+  const sc = r.sc, a = r.a, ev = r.ev || {};
+  const ind = sc.ind;
+  const div = divergences(r, every);
+  const hist = sameCo(every, r).filter(x => x.sc.index != null && x.a.I3 === a.I3).sort((x, y) => (x.d > y.d ? 1 : -1));
+  const crit = SCORED.filter(q => sc.qs[q.c] != null && sc.qs[q.c] <= 2);
+  const plan = plan9(sc);
+  const grupo = r.grupo || [];
+  $("detail").innerHTML = `<div class="card">
+    <div class="d-head">
+      <div>
+        <span class="muted small">Diagnóstico de transportadora · ${fdate(r.d)} · ${esc(ROLES[a.I3] || "")}${a.I2 ? " · " + esc(a.I2) : ""}</span>
+        <h2 style="font-size:1.5rem;margin-top:4px">${esc(a.I1)}</h2>
+        ${sc.cls ? `<div style="margin-top:8px"><span class="pill lvl-${sc.cls.k}">${esc(sc.cls.n)}</span></div>` : ""}
+        <div class="profile">${[["Operação", ans(a, "I4")], ["Empresas no grupo", ans(a, "I5")], ["Regime", ans(a, "I6")], ["Faturamento", ans(a, "N1")], ["Veículos", ans(a, "N2")]].filter(x => x[1]).map(([k, v]) => `<span>${k}: <b>${esc(v)}</b></span>`).join("")}</div>
+        <div class="row" style="margin-top:14px"><a class="btn" href="#devolutiva">Abrir devolutiva</a></div>
+      </div>
+      <div class="score-pair">
+        <div class="score-big"><small>Índice declarado</small><b class="num">${fmt2(sc.index)}</b><span>de 5,00</span></div>
+        <div class="score-big alt"><small>Índice comprovado</small><b class="num">${sc.indexV != null ? fmt2(sc.indexV) : "–"}</b><span>${sc.verified}/${EVQ.length} evidências verificadas</span></div>
+        <div class="score-big"><small>Potencial por ano</small><b class="num" style="font-size:1.5rem">${sc.pot.items.length ? fRk(sc.pot.lo) : "–"}</b><span>${sc.pot.items.length ? "a " + fRk(sc.pot.hi) : "faltam números"}</span></div>
+      </div>
+    </div>
+
+    <div class="d-grid">
+      <div>
+        <h3>Indicadores calculados</h3>
+        <p class="muted small">Dos números informados. Referências gerais, ajustáveis ao caso.</p>
+        <div class="tbl-wrap"><table class="ind" style="margin-top:8px"><thead><tr><th>Indicador</th><th>Valor</th><th></th></tr></thead><tbody>
+        ${ind.map(x => `<tr><td><span class="st ${x.st}"></span>${esc(x.n)}<br><span class="muted small">${esc(x.ref)}</span></td><td class="num"><b>${esc(x.txt)}</b></td><td class="small">${x.st === "al" ? '<span class="pill lvl-crit">alerta</span>' : x.st === "nd" ? '<span class="muted">sem dado</span>' : ""}</td></tr>`).join("")}
+        </tbody></table></div>
+        ${sc.missing.length ? `<p class="small" style="margin-top:10px"><b>Números que a empresa não soube informar (${sc.missing.length}):</b> ${esc(sc.missing.map(q => q.q.toLowerCase()).join("; "))}.</p>` : ""}
+      </div>
+      <div>
+        <h3>Potencial de ganho em R$</h3>
+        <p class="muted small">Estimativas conservadoras, por ano, a validar com os dados da fase 2.</p>
+        <div class="qlist">${sc.pot.items.length ? sc.pot.items.map(x => `<div class="qitem g" style="grid-template-columns:1fr auto"><div><b style="font-weight:600">${esc(x.n)}</b><em>${esc(x.base)}</em></div><span class="num" style="font-weight:600;white-space:nowrap">${fRk(x.lo)} a ${fRk(x.hi)}</span></div>`).join("") : '<p class="muted small">Sem números suficientes para estimar. Preencha faturamento, diesel, prazo e meses sem reajuste.</p>'}</div>
+        ${sc.pot.items.length ? `<div class="pot-total"><span>Total estimado por ano</span><b class="num">${fRk(sc.pot.lo)} a ${fRk(sc.pot.hi)}</b></div>` : ""}
+      </div>
+    </div>
+
+    <div class="d-grid">
+      <div>
+        <h3>Nota por dimensão <span class="muted small">(peso no índice)</span></h3>
+        <div class="hbars">${DIMS.map(d => bar(`${d.n} (${Math.round(W[d.c] * 100)}%)`, sc.dims[d.c], 5, lvl(sc.dims[d.c]), fmt1(sc.dims[d.c]))).join("")}${scaleRow()}</div>
+      </div>
+      <div>
+        <h3>Evidências <span class="muted small">(marque na entrevista)</span></h3>
+        <p class="muted small">Se a empresa não mostrar, a nota da pergunta cai para 1 no índice comprovado.</p>
+        <div>${EVQ.map(q => `<div class="ev-row"><div>${esc(q.ev)} <span class="muted small">${q.c} · declarado: ${esc(ans(a, q.c))}</span></div><div class="seg" role="group" aria-label="${esc(q.ev)}">${[["sim", "Mostrou"], ["nao", "Não mostrou"], ["", "Não verificado"]].map(([v, l]) => `<button type="button" data-ev="${q.c}" data-v="${v}" aria-pressed="${(ev[q.c] || "") === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <h3>Alertas para a conversa <span class="muted small">(${sc.alerts.length})</span></h3>
+      <div class="qlist">${sc.alerts.length ? sc.alerts.map(x => `<div class="qitem c" style="grid-template-columns:22px 1fr"><span class="sc">!</span><div>${esc(x)}</div></div>`).join("") : '<p class="muted small">Nenhum alerta.</p>'}</div>
+    </div>
+
+    <div style="margin-top:18px">
+      <h3>Plano de 30, 60 e 90 dias</h3>
+      <p class="muted small">Para as 3 dimensões de maior ganho no índice: ${esc(sc.gaps.map(g => g.d.n).join(", "))}.</p>
+      <div class="tbl-wrap"><table style="margin-top:8px"><thead><tr><th>Prazo</th><th>Ação</th><th>Responsável</th><th>Indicador</th></tr></thead><tbody>${plan.map(p => `<tr><td class="num" style="white-space:nowrap">${p.prazo}</td><td>${esc(p.a)}<br><span class="muted small">${esc(p.dim)}</span></td><td class="small">${esc(p.r)}</td><td class="small">${esc(p.k)}</td></tr>`).join("")}</tbody></table></div>
+    </div>
+
+    <div class="d-grid">
+      <div>
+        <h3>Respondentes da mesma empresa <span class="muted small">(${div.others.length + 1})</span></h3>
+        ${div.others.length ? `<p class="muted small">Perguntas em que as respostas diferem 2 pontos ou mais.</p><div class="tbl-wrap"><table style="margin-top:8px"><thead><tr><th>Pergunta</th>${div.grp.map(x => `<th>${esc((ROLES[x.a.I3] || "").split(" ")[0])}</th>`).join("")}</tr></thead><tbody>${div.list.length ? div.list.map(d => `<tr><td class="small">${esc(d.q.q)}</td>${div.grp.map(x => `<td class="num">${x.sc.qs[d.q.c] ?? "–"}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${div.grp.length + 1}" class="muted small">As respostas estão alinhadas.</td></tr>`}</tbody></table></div>` : '<p class="muted small">Só uma pessoa respondeu. Peça ao financeiro e à operação para responderem também: as diferenças de percepção costumam ser um bom achado.</p>'}
+      </div>
+      <div>
+        <h3>Evolução</h3>
+        ${hist.length > 1 ? `<div class="tbl-wrap"><table style="margin-top:8px"><thead><tr><th>Data</th><th>Respondente</th><th>Índice</th><th>Potencial</th></tr></thead><tbody>${hist.map(x => `<tr><td class="num">${fdate(x.d)}</td><td class="small">${esc(ROLES[x.a.I3] || "")}</td><td class="num">${fmt2(x.sc.index)}</td><td class="num">${x.sc.pot.mid ? fRk(x.sc.pot.mid) : "–"}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted small">Primeira aplicação para esta função. Reaplique em 6 meses com a mesma pessoa para medir a evolução.</p>'}
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <h3>Mapa do grupo</h3>
+      <p class="muted small">Preencha na entrevista: cada CNPJ, o que faz, quanto fatura e o que paga ou recebe das outras empresas.</p>
+      <div class="tbl-wrap"><table class="grp" style="margin-top:8px"><thead><tr><th>Empresa / CNPJ</th><th>Atividade</th><th>Faturamento mensal</th><th>Paga ou recebe das outras</th><th></th></tr></thead><tbody>
+      ${grupo.map((g, i) => `<tr>${["n", "at", "fat", "rel"].map(f => `<td><input data-g="${i}" data-f="${f}" value="${esc(g[f] || "")}" aria-label="${f}"></td>`).join("")}<td><button class="btn small danger" data-gdel="${i}" type="button">Tirar</button></td></tr>`).join("") || '<tr><td colspan="5" class="muted small">Nenhuma empresa no mapa ainda.</td></tr>'}
+      </tbody></table></div>
+      <div class="row" style="margin-top:8px"><button class="btn small ghost" id="g-add" type="button">Adicionar empresa</button></div>
+    </div>
+
+    <div class="d-grid">
+      <div>
+        <h3>Pontos críticos <span class="muted small">(${crit.length} com nota até 2)</span></h3>
+        <div class="qlist">${crit.length ? crit.map(q => `<div class="qitem c"><span class="sc num">${sc.qs[q.c]}</span><div>${esc(q.q)}<em>${esc(ans(a, q.c))}</em></div><span class="muted small">${q.c}</span></div>`).join("") : '<p class="muted small">Nenhum.</p>'}</div>
+      </div>
+      <div>
+        <h3>Na voz do cliente</h3>
+        ${a.A1 ? `<p class="quote">${esc(a.A1)}</p>` : '<p class="muted small">Sem resposta.</p>'}
+        <h3 style="margin-top:18px">Documentos para a fase 2</h3>
+        <ul class="small" style="padding-left:18px;margin:8px 0 0">${docsList(sc).map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+      </div>
+    </div>
+    <details class="all"><summary>Todas as respostas</summary>
+      <div class="tbl-wrap"><table style="margin-top:8px"><thead><tr><th>Código</th><th>Pergunta</th><th>Resposta</th><th>Nota</th></tr></thead><tbody>
+      ${ALLQ.map(q => `<tr><td class="muted small">${q.c}</td><td>${esc(q.q)}</td><td>${esc(ans(a, q.c)) || '<span class="muted">–</span>'}</td><td class="num">${sc.qs[q.c] ?? ""}</td></tr>`).join("")}
+      </tbody></table></div>
+    </details>
+  </div>`;
+}
+const curRow = () => S.rows.find(r => r.id === S.sel);
+$("detail").addEventListener("click", e => {
+  const b = e.target.closest("[data-ev]");
+  if (b) { const r = curRow(); if (!r) return; const ev = { ...(r.ev || {}) }; if (b.dataset.v) ev[b.dataset.ev] = b.dataset.v; else delete ev[b.dataset.ev]; saveRow({ ...r, ev }).then(() => refresh()); return; }
+  if (e.target.id === "g-add") { const r = curRow(); if (!r) return; saveRow({ ...r, grupo: [...(r.grupo || []), { n: "", at: "", fat: "", rel: "" }] }).then(() => refresh()); return; }
+  const gd = e.target.closest("[data-gdel]");
+  if (gd) { const r = curRow(); if (!r) return; const g = [...(r.grupo || [])]; g.splice(Number(gd.dataset.gdel), 1); saveRow({ ...r, grupo: g }).then(() => refresh()); }
+});
+$("detail").addEventListener("change", e => {
+  const i = e.target.dataset.g; if (i == null) return; const r = curRow(); if (!r) return;
+  const g = (r.grupo || []).map(x => ({ ...x })); if (!g[i]) return; g[i][e.target.dataset.f] = String(e.target.value).slice(0, 300);
+  saveRow({ ...r, grupo: g });
+});
+
+/* ================= DEVOLUTIVA ================= */
+function devData() {
+  const every = allRows(); const r = every.find(x => x.id === S.sel); if (!r) return null;
+  return { r, sc: r.sc, a: r.a, plan: plan9(r.sc), docs: docsList(r.sc), div: divergences(r, every) };
+}
+function renderDev() {
+  const D = devData();
+  if (!D) { $("dev").innerHTML = '<p class="muted">Escolha uma empresa no painel.</p>'; return; }
+  const { sc, a, r } = D;
+  const today = new Date().toLocaleDateString("pt-BR");
+  const alerts = sc.ind.filter(x => x.st === "al");
+  $("dev").innerHTML = `
+    <div class="doc-top">
+      <svg width="140" viewBox="226 114 144 120" role="img" aria-label="Asset Gestão Financeira"><g transform="translate(265.5,118) scale(0.5876)"><polygon fill="#41D801" points="42,0 70,0 112,72.75 98,97 70,97 56,72.75 42,97 14,97 0,72.75 14,48.5 42,48.5 28,24.25"/></g><text x="297.5" y="212" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-weight="700" font-size="46.6" fill="#020301">Asset</text><text x="297.5" y="229" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-weight="600" font-size="12.6" letter-spacing="0.5" fill="#020301">GESTÃO FINANCEIRA</text></svg>
+      <span class="muted small">${today}</span>
+    </div>
+    <h1>Diagnóstico financeiro · ${esc(a.I1)}</h1>
+    <p class="lead">${sc.cls ? `A gestão está na faixa <b>${esc(sc.cls.n.toLowerCase())}</b>, com índice ${fmt2(sc.index)} de 5.` : ""} ${sc.pot.items.length ? `Estimamos um potencial de <b>${fRk(sc.pot.lo)} a ${fRk(sc.pot.hi)} por ano</b>, a confirmar na análise dos dados.` : ""} As prioridades são: ${esc(sc.gaps.map(g => g.d.n.toLowerCase()).join("; "))}.</p>
+    <div class="dk">
+      <div><small>Índice de maturidade</small><b class="num">${fmt2(sc.index)}</b><span>${sc.indexV != null ? `comprovado: ${fmt2(sc.indexV)}` : "de 5,00"}</span></div>
+      <div><small>Potencial por ano</small><b class="num">${sc.pot.items.length ? fRk(sc.pot.mid) : "–"}</b><span>${sc.pot.items.length ? `faixa de ${fRk(sc.pot.lo)} a ${fRk(sc.pot.hi)}` : "faltam números"}</span></div>
+      <div><small>Indicadores em alerta</small><b class="num">${alerts.length}</b><span>de ${sc.ind.length} calculados</span></div>
+    </div>
+
+    <h2>O que encontramos</h2>
+    <ul>${sc.alerts.map(x => `<li>${esc(x)}</li>`).join("") || "<li>Nenhum alerta relevante.</li>"}${sc.missing.length >= 4 ? `<li>A empresa não soube informar ${sc.missing.length} dos ${NUM.length} números pedidos. Sem eles, decisões de preço e de frota são tomadas no escuro.</li>` : ""}${D.div.list.length ? `<li>Dono, financeiro e operação discordam em ${D.div.list.length} pontos da rotina.</li>` : ""}</ul>
+
+    <h2>Indicadores</h2>
+    <div class="tbl-wrap"><table class="ind"><thead><tr><th>Indicador</th><th>Valor</th><th>Referência</th></tr></thead><tbody>${sc.ind.filter(x => x.st !== "nd").map(x => `<tr><td><span class="st ${x.st}"></span>${esc(x.n)}</td><td class="num"><b>${esc(x.txt)}</b></td><td class="small muted" style="text-align:left;white-space:normal">${esc(x.ref)}</td></tr>`).join("")}</tbody></table></div>
+
+    ${sc.pot.items.length ? `<h2>Onde está o dinheiro</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Frente</th><th>Base do cálculo</th><th style="text-align:right">Por ano</th></tr></thead><tbody>${sc.pot.items.map(x => `<tr><td><b style="font-weight:600">${esc(x.n)}</b></td><td class="small">${esc(x.base)}</td><td class="num" style="text-align:right;white-space:nowrap">${fRk(x.lo)} a ${fRk(x.hi)}</td></tr>`).join("")}<tr><td colspan="2"><b>Total</b></td><td class="num" style="text-align:right;white-space:nowrap"><b>${fRk(sc.pot.lo)} a ${fRk(sc.pot.hi)}</b></td></tr></tbody></table></div>
+    <p class="small muted" style="margin-top:6px">Estimativas conservadoras com base nos números informados e em referências do setor (NTC, ANP, ANTT, 2026). Serão confirmadas com os dados da empresa.</p>` : ""}
+
+    <h2>Maturidade por dimensão</h2>
+    <div class="hbars">${DIMS.map(d => bar(d.n, sc.dims[d.c], 5, lvl(sc.dims[d.c]), fmt1(sc.dims[d.c]))).join("")}${scaleRow()}</div>
+
+    <h2>Plano de 30, 60 e 90 dias</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Prazo</th><th>Ação</th><th>Responsável</th><th>Como medir</th></tr></thead><tbody>${D.plan.map(p => `<tr><td style="white-space:nowrap">${p.prazo}</td><td>${esc(p.a)}</td><td class="small">${esc(p.r)}</td><td class="small">${esc(p.k)}</td></tr>`).join("")}</tbody></table></div>
+
+    <h2>Próximo passo: análise com os dados</h2>
+    <p>Para confirmar os valores e montar custo por veículo, margem por cliente e rota e DRE por empresa, precisamos de:</p>
+    <ul class="check">${D.docs.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+    <p class="small muted" style="margin-top:22px">Asset Gestão Financeira · O futuro se conta hoje.</p>`;
+}
+function devText() {
+  const D = devData(); if (!D) return "";
+  const { sc, a } = D, L = [];
+  L.push(`DIAGNÓSTICO FINANCEIRO · ${a.I1}`, `Asset Gestão Financeira · ${new Date().toLocaleDateString("pt-BR")}`, "");
+  L.push(`Índice de maturidade: ${fmt2(sc.index)} de 5 (${sc.cls ? sc.cls.n : ""})${sc.indexV != null ? ` · comprovado: ${fmt2(sc.indexV)}` : ""}`);
+  if (sc.pot.items.length) L.push(`Potencial estimado: ${fRk(sc.pot.lo)} a ${fRk(sc.pot.hi)} por ano`);
+  L.push(`Prioridades: ${sc.gaps.map(g => g.d.n).join(", ")}`, "", "O QUE ENCONTRAMOS", ...sc.alerts.map(x => "- " + x), "", "INDICADORES", ...sc.ind.filter(x => x.st !== "nd").map(x => `- ${x.n}: ${x.txt} (${x.ref})${x.st === "al" ? " ALERTA" : ""}`));
+  if (sc.pot.items.length) L.push("", "ONDE ESTÁ O DINHEIRO", ...sc.pot.items.map(x => `- ${x.n}: ${fRk(x.lo)} a ${fRk(x.hi)} por ano. ${x.base}`));
+  L.push("", "MATURIDADE POR DIMENSÃO", ...DIMS.map(d => `- ${d.n}: ${fmt1(sc.dims[d.c])}`));
+  L.push("", "PLANO DE 30, 60 E 90 DIAS", ...D.plan.map(p => `- ${p.prazo}: ${p.a} (responsável: ${p.r}; indicador: ${p.k})`));
+  L.push("", "DOCUMENTOS PARA A PRÓXIMA ETAPA", ...D.docs.map(d => "- " + d));
+  return L.join("\n");
+}
+$("copy-dev").addEventListener("click", () => copy(devText(), "<b>Copiado.</b> Cole num documento ou e-mail."));
+
+$("imp-btn").addEventListener("click", async () => {
+  const msg = $("imp-msg");
+  try {
+    const r = decode($("imp").value);
+    const id = hashId(r.code);
+    const old = S.rows.find(x => x.id === id);
+    const ok = await saveRow({ id, d: r.d, a: r.a, origem: "codigo", ev: old?.ev || {}, grupo: old?.grupo || [] });
+    $("imp").value = ""; S.sel = id; S.f = "all"; refresh();
+    msg.style.color = ""; msg.className = "small ok-note"; msg.textContent = old ? `${r.a.I1}: já estava no painel, atualizado.` : `${r.a.I1} adicionada ao painel.${ok ? "" : " (só nesta visita)"}`;
+    $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { msg.className = "small"; msg.style.color = "var(--crit)"; msg.textContent = e.message; }
+});
+$("copy-tsv").addEventListener("click", () => {
+  const rows = allRows();
+  if (!rows.length) { toast("Ainda não há diagnósticos para copiar."); return; }
+  const clean = v => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+  const num = x => x == null || !isFinite(x) ? "" : String(Math.round(x * 100) / 100).replace(".", ",");
+  const head = ["Data", ...ID.map(q => q.q), ...NUM.map(q => `${q.q} (${q.u})`), ...SCORED.map(q => q.c + " (nota)"), ...DIMS.map(d => "Nota " + d.n), "Índice", "Índice comprovado", "Classificação", "Prioridade", "Potencial mínimo/ano", "Potencial máximo/ano", ...sampleInd().map(n => n), "Maior dificuldade"];
+  const lines = rows.map(r => [fdate(r.d), ...ID.map(q => clean(ans(r.a, q.c))), ...NUM.map(q => num(r.a[q.c])), ...SCORED.map(q => r.sc.qs[q.c] ?? ""), ...DIMS.map(d => num(r.sc.dims[d.c])), num(r.sc.index), num(r.sc.indexV), r.sc.cls ? r.sc.cls.n : "", r.sc.weakest ? r.sc.weakest.n : "", num(r.sc.pot.items.length ? r.sc.pot.lo : null), num(r.sc.pot.items.length ? r.sc.pot.hi : null), ...r.sc.ind.map(x => num(x.v)), clean(r.a.A1)].join("\t"));
+  copy([head.join("\t"), ...lines].join("\n"), "<b>Copiado.</b> Cole no Excel ou Google Sheets, célula A1.");
+});
+const sampleInd = () => indicators({}, S.P).map(x => x.n);
+$("new-interview").addEventListener("click", e => { e.preventDefault(); S.interview = true; S.a = {}; S.step = 0; S.tried.clear(); location.hash = "#responder"; route(); });
+
+/* ================= ROTAS ================= */
+function refresh() { if (!$("view-dash").classList.contains("hidden")) renderDash(); if (!$("view-dev").classList.contains("hidden")) renderDev(); }
+function route() {
+  let h = location.hash.replace("#", "");
+  if (!S.editor) h = "responder";
+  if (!["painel", "responder", "devolutiva"].includes(h)) h = S.editor ? "painel" : "responder";
+  $("view-form").classList.toggle("hidden", h !== "responder");
+  $("view-dash").classList.toggle("hidden", h !== "painel");
+  $("view-dev").classList.toggle("hidden", h !== "devolutiva");
+  $("nav-painel").removeAttribute("aria-current"); $("nav-form").removeAttribute("aria-current");
+  if (h !== "devolutiva") $(h === "painel" ? "nav-painel" : "nav-form").setAttribute("aria-current", "page");
+  if (h === "responder") {
+    $("intro-title").textContent = S.interview ? "Entrevista de diagnóstico" : "Diagnóstico Financeiro para Transportadoras";
+    if (S.interview && !$("done").classList.contains("hidden")) { $("done").classList.add("hidden"); $("intro").classList.remove("hidden"); $("form-wrap").classList.remove("hidden"); }
+    renderStep();
+  } else if (h === "painel") renderDash(); else { renderDev(); window.scrollTo({ top: 0 }); }
+}
+window.addEventListener("hashchange", route);
+renderStep(); route();
+
+/* ================= CAPACIDADES ================= */
+(async () => {
+  let user = null;
+  try { user = await window.claude?.use?.("user"); } catch (e) { user = null; }
+  let editor = false;
+  try { editor = !!(user && (await user.canEdit())); } catch (e) { editor = false; }
+  if (!editor) return;
+  S.editor = true; $("nav").classList.remove("hidden");
+  if (!location.hash) location.hash = "#painel";
+  route();
+  let db = null;
+  try { db = await window.claude.use("db"); } catch (e) { db = null; }
+  S.loaded = true;
+  if (!db) { refresh(); return; }
+  S.db = db; S.dbOk = true;
+  db.collection("config").doc("premissas").onSnapshot(d => { if (d.exists) { const x = d.data() || {}; for (const k of Object.keys(P0)) if (isFinite(x[k])) S.P[k] = Number(x[k]); delete $("prem").dataset.done; refresh(); } }, () => {});
+  db.collection("diagnosticos").onSnapshot(snap => {
+    S.rows = snap.docs.filter(d => d.exists).map(d => { const x = d.data(); return { id: d.id, d: x.d, a: sanitize(x.a || {}), origem: x.origem, ev: x.ev && typeof x.ev === "object" ? x.ev : {}, grupo: Array.isArray(x.grupo) ? x.grupo.slice(0, 30).map(g => ({ n: String(g.n || ""), at: String(g.at || ""), fat: String(g.fat || ""), rel: String(g.rel || "") })) : [] }; }).filter(r => r.a.I1 && r.a.I4 != null);
+    refresh();
+  }, () => { S.dbOk = false; refresh(); });
+})();
+}
+</script>
+</body>
+</html>
