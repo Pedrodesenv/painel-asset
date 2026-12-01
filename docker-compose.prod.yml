@@ -1,0 +1,13 @@
+services:
+  painel-asset:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: painel_asset
+    restart: always
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.painel-asset.entrypoints=websecure"
+      - "traefik.http.routers.painel-asset.rule=Host(`painel-asset.virtusconsultoria.com.br`)"
+      - "traefik.http.routers.painel-asset.tls.certresolver=letsencrypt"
+      - "traefik.http.services.painel-asset.loadbalancer.server.port=80"
